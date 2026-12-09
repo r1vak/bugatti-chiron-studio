@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHIRON Zero-3D Atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app" data-aspect="16:9">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CHIRON</span>
+          <span class="brand-sub">Zero-3D Atelier</span>
+        </div>
+
+        <nav class="pass-nav" aria-label="Render pass">
+          <div class="segmented" role="radiogroup" aria-label="Render pass" id="pass-group">
+            <button type="button" class="seg-btn is-active" data-pass="0" role="radio" aria-checked="true">Studio</button>
+            <button type="button" class="seg-btn" data-pass="1" role="radio" aria-checked="false">Normal</button>
+            <button type="button" class="seg-btn" data-pass="2" role="radio" aria-checked="false">Depth</button>
+            <button type="button" class="seg-btn" data-pass="3" role="radio" aria-checked="false">Roughness</button>
+            <button type="button" class="seg-btn" data-pass="4" role="radio" aria-checked="false">Layers</button>
+          </div>
+          <button type="button" class="tool-toggle" id="btn-split" aria-pressed="false">Split</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="demo-btn" id="btn-demo" aria-pressed="false">
+            <span class="demo-icon" aria-hidden="true"></span>
+            <span class="demo-label">Auto demo</span>
+          </button>
+          <div class="segmented segmented-compact" role="radiogroup" aria-label="Frame aspect" id="aspect-group">
+            <button type="button" class="seg-btn is-active" data-aspect="16:9" role="radio" aria-checked="true">16:9</button>
+            <button type="button" class="seg-btn" data-aspect="4:5" role="radio" aria-checked="false">4:5</button>
+          </div>
+          <button type="button" class="icon-btn" id="btn-audio" aria-label="Toggle studio sound" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 7.5H6.8L10.8 4.2V15.8L6.8 12.5H3.5V7.5Z" />
+              <path class="sound-waves" d="M13.8 7.2C14.8 8.1 15.3 9 15.3 10C15.3 11 14.8 11.9 13.8 12.8" />
+              <path class="sound-muted" d="M13.5 7.8L17.2 12.2M17.2 7.8L13.5 12.2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-shell">
+        <div class="stage-frame" id="stage-frame">
+          <canvas id="gl-canvas" aria-label="Interactive Bugatti Chiron WebGL studio canvas"></canvas>
+
+          <!-- Live SVG Technical Callouts Layer (editable DOM vector typography) -->
+          <svg
+            id="svg-callouts"
+            class="svg-callouts"
+            viewBox="0 0 1344 756"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          ></svg>
+
+          <!-- Exploded Layer Labels (visible only while layers are physically separated) -->
+          <div id="layer-stack-hud" class="layer-stack-hud" aria-hidden="true">
+            <div class="layer-chip" data-layer="bg">Studio cyclorama</div>
+            <div class="layer-chip" data-layer="type">Occluded typography</div>
+            <div class="layer-chip" data-layer="w16">W16 mechanical core</div>
+            <div class="layer-chip" data-layer="body">Sculpted bodywork</div>
+            <div class="layer-chip" data-layer="wheels">Forged wheels & brakes</div>
+          </div>
+
+          <!-- Draggable Split-Screen Comparison Handle (shown only when Split is active) -->
+          <div id="split-divider" class="split-divider" hidden>
+            <div class="split-tag split-tag-left" id="split-left-label">Normal map</div>
+            <div class="split-tag split-tag-right">Studio relit</div>
+            <div class="split-knob" role="slider" tabindex="0" aria-label="Split comparison position" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5.5 4.5L2.5 8L5.5 11.5M10.5 4.5L13.5 8L10.5 11.5" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Subtle 3D Light Cursor Indicator -->
+          <div id="light-gizmo" class="light-gizmo" aria-hidden="true"></div>
+
+          <!-- Loading screen -->
+          <div id="loader" class="loader">
+            <div class="loader-wordmark">CHIRON</div>
+            <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="dock-wrap">
+        <div class="dock" role="region" aria-label="Atelier configurator">
+          <div class="dock-group">
+            <span class="dock-label">Paint</span>
+            <div class="swatches" role="radiogroup" aria-label="Body paint" id="paint-group">
+              <button type="button" class="swatch is-active" data-paint="0" role="radio" aria-checked="true" aria-label="French Racing Blue #002D72">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #0b479c 0%, #002054 100%)"></span>
+                <span class="swatch-name">#002D72</span>
+              </button>
+              <button type="button" class="swatch" data-paint="1" role="radio" aria-checked="false" aria-label="Exposed Matte Carbon #14161A">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #2d3138 0%, #101216 70%, #b8734b 100%)"></span>
+                <span class="swatch-name">#14161A</span>
+              </button>
+              <button type="button" class="swatch" data-paint="2" role="radio" aria-checked="false" aria-label="Glacier Metallic Silver #D8DEE6">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #eef2f6 0%, #9fa7b3 100%)"></span>
+                <span class="swatch-name">#D8DEE6</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group">
+            <span class="dock-label">Wheels</span>
+            <div class="segmented segmented-compact" role="radiogroup" aria-label="Wheel finish" id="wheel-group">
+              <button type="button" class="seg-btn is-active" data-wheel="0" role="radio" aria-checked="true">Silver</button>
+              <button type="button" class="seg-btn" data-wheel="1" role="radio" aria-checked="false">Carbon</button>
+              <button type="button" class="seg-btn" data-wheel="2" role="radio" aria-checked="false">Gold</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group">
+            <span class="dock-label">Aero</span>
+            <div class="segmented segmented-compact" role="radiogroup" aria-label="Aero and exhaust" id="aero-group">
+              <button type="button" class="seg-btn is-active" data-aero="0" role="radio" aria-checked="true">GT</button>
+              <button type="button" class="seg-btn" data-aero="1" role="radio" aria-checked="false">Track</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group">
+            <span class="dock-label">Light</span>
+            <div class="segmented segmented-compact" role="radiogroup" aria-label="Studio lighting" id="light-group">
+              <button type="button" class="seg-btn is-active" data-light="0" role="radio" aria-checked="true">Softbox</button>
+              <button type="button" class="seg-btn" data-light="1" role="radio" aria-checked="false">Neon</button>
+              <button type="button" class="seg-btn" data-light="2" role="radio" aria-checked="false">Tunnel</button>
+              <button type="button" class="seg-btn" data-light="3" role="radio" aria-checked="false">Sunset</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group dock-slider-group">
+            <label class="dock-label" for="slider-explode">Layers <span class="dock-val" id="val-explode">0%</span></label>
+            <input id="slider-explode" class="studio-slider" type="range" min="0" max="100" value="0" />
+          </div>
+
+          <div class="dock-group dock-slider-group">
+            <label class="dock-label" for="slider-xray">W16 X-Ray <span class="dock-val" id="val-xray">0%</span></label>
+            <input id="slider-xray" class="studio-slider" type="range" min="0" max="100" value="0" />
+          </div>
+
+          <div class="dock-group dock-toggles">
+            <button type="button" class="tool-toggle" id="btn-lens" aria-pressed="false">Lens</button>
+            <button type="button" class="tool-toggle" id="btn-specs" aria-pressed="false">Specs</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
